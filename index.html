@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITAN | Ultimate English System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* * ==========================================================================
+         * 1.0 GLOBAL VARIABLES & THEME ENGINE
+         * ==========================================================================
+         */
+        :root {
+            /* Цветовая палитра: TITAN DARK */
+            --bg-deep: #050507;
+            --bg-subtle: #0f0f13;
+            --bg-panel: #141419;
+            
+            /* Стеклянный интерфейс (Glassmorphism) */
+            --glass-base: rgba(20, 20, 25, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --glass-highlight: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+            --blur-strength: 40px;
+
+            /* Акцентные цвета (Неоновые индикаторы) */
+            --accent-primary: #2997ff;    /* System Blue */
+            --accent-glow: rgba(41, 151, 255, 0.3);
+            --accent-success: #30d158;    /* Success Green */
+            --accent-warning: #ff9f0a;    /* Warning Orange */
+            --accent-danger: #ff453a;     /* Error Red */
+            --accent-purple: #bf5af2;     /* Creative Purple */
+            --accent-teal: #64d2ff;       /* Info Teal */
+
+            /* Уровни владения языком (Цветовое кодирование) */
+            --lvl-a1: #8E8E93;
+            --lvl-a2: #30d158;
+            --lvl-b1: #64d2ff;
+            --lvl-b2: #0a84ff;
+            --lvl-c1: #bf5af2;
+            --lvl-c2: #ff375f;
+
+            /* Типографика */
+            --font-main: 'Inter', -apple-system, sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            --text-primary: #ffffff;
+            --text-secondary: #9898a0;
+            --text-tertiary: #585860;
+
+            /* Анимации */
+            --ease-elastic: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --ease-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+            --trans-fast: 0.2s;
+            --trans-med: 0.4s;
+            
+            /* Размеры */
+            --sidebar-width: 280px;
+            --header-height: 80px;
+            --border-radius-lg: 24px;
+            --border-radius-md: 16px;
+            --border-radius-sm: 8px;
+        }
+
+        /* * ==========================================================================
+         * 2.0 RESET & BASE STYLES
+         * ==========================================================================
+         */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        /* Ambient Background (Живой фон "Туманность") */
+        .ambient-mesh {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 15% 15%, rgba(41, 151, 255, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(191, 90, 242, 0.06), transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(48, 209, 88, 0.03), transparent 60%);
+            filter: blur(60px);
+            animation: meshPulse 15s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes meshPulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Скроллбары */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        /* * ==========================================================================
+         * 3.0 LAYOUT ARCHITECTURE
+         * ==========================================================================
+         */
+        #root-layout {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) 1fr;
+            gap: 24px;
+            width: 96vw;
+            height: 94vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 3.1 Sidebar (Боковая панель) */
+        .sidebar {
+            background: var(--glass-base);
+            backdrop-filter: blur(var(--blur-strength));
+            -webkit-backdrop-filter: blur(var(--blur-strength));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--trans-med) var(--ease-smooth);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .brand-block {
+            padding: 0 10px;
+            margin-bottom: 40px;
+        }
+        
+        .brand-title {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, #a5a5a5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .brand-subtitle {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-primary);
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* Навигация */
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            transition: all var(--trans-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: var(--glass-highlight);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+            background: var(--accent-primary);
+        }
+
+        /* 3.2 Main Content Area (Рабочая область) */
+        .main-stage {
+            background: var(--glass-base);
+            backdrop-filter: blur(var(--blur-strength));
+            -webkit-backdrop-filter: blur(var(--blur-strength));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--glass-shadow);
+            position: relative;
+        }
+
+        .stage-header {
+            height: var(--header-height);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            background: rgba(255,255,255,0.01);
+        }
+
+        .stage-title h1 { font-size: 26px; font-weight: 700; color: var(--text-primary); }
+        .stage-title p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+        .stage-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* * ==========================================================================
+         * 4.0 UI COMPONENT LIBRARY
+         * ==========================================================================
+         */
+
+        /* Карточки */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .titan-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-md);
+            padding: 24px;
+            transition: all var(--trans-med) var(--ease-smooth);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .titan-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            background: rgba(255,255,255,0.04);
+            border-color: var(--accent-glow);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Теги и бейджи */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge.blue { background: rgba(41, 151, 255, 0.15); color: var(--accent-primary); border: 1px solid rgba(41, 151, 255, 0.3); }
+        .badge.purple { background: rgba(191, 90, 242, 0.15); color: var(--accent-purple); border: 1px solid rgba(191, 90, 242, 0.3); }
+        .badge.green { background: rgba(48, 209, 88, 0.15); color: var(--accent-success); border: 1px solid rgba(48, 209, 88, 0.3); }
+
+        /* Кнопки */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.1s, box-shadow 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-primary:hover { box-shadow: 0 6px 20px var(--accent-glow); transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(1px); }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+        }
+        .btn-ghost:hover { border-color: var(--text-primary); color: var(--text-primary); }
+
+        /* Ввод текста (Writing Lab) */
+        .editor-area {
+            width: 100%;
+            min-height: 400px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-md);
+            padding: 24px;
+            color: var(--text-primary);
+            font-family: var(--font-code);
+            font-size: 15px;
+            line-height: 1.8;
+            resize: none;
+            transition: 0.3s;
+        }
+        .editor-area:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 2px var(--accent-glow); }
+
+        /* * ==========================================================================
+         * 5.0 MODALS & OVERLAYS (FOR TEST/ONBOARDING)
+         * ==========================================================================
+         */
+        #overlay-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 7, 0.9);
+            backdrop-filter: blur(50px);
+            z-index: 999;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: 0.5s;
+        }
+        #overlay-layer.visible { opacity: 1; pointer-events: all; }
+
+        .modal-box {
+            width: 600px;
+            background: #141419;
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            transform: scale(0.9); transition: 0.4s var(--ease-elastic);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+        }
+        #overlay-layer.visible .modal-box { transform: scale(1); }
+
+        /* Утилиты */
+        .hidden { display: none !important; }
+        .text-gradient { background: linear-gradient(90deg, #fff, #888); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-mesh"></div>
+
+    <div id="overlay-layer" class="visible">
+        <div class="modal-box" id="modal-content">
+            <h1 style="font-size: 36px; margin-bottom: 16px;">TITAN SYSTEM</h1>
+            <div class="loader" style="margin: 20px 0;">Загрузка ядра системы...</div>
+        </div>
+    </div>
+
+    <div id="root-layout" style="opacity: 0; transition: opacity 1s;">
+        <aside class="sidebar">
+            <div class="brand-block">
+                <div class="brand-title">TITAN</div>
+                <div class="brand-subtitle">Educational OS v3.0</div>
+            </div>
+
+            <div id="user-widget" style="display: flex; align-items: center; gap: 12px; padding: 16px; background: rgba(255,255,255,0.03); border-radius: 12px; margin-bottom: 30px;">
+                <div id="user-avatar" style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; font-weight: 700;">U</div>
+                <div style="text-align: left;">
+                    <div id="user-name-display" style="font-size: 14px; font-weight: 600;">Гость</div>
+                    <div id="user-lvl-display" style="font-size: 11px; color: var(--accent-primary);">Оценка уровня...</div>
+                </div>
+            </div>
+
+            <ul class="nav-list">
+                <li class="nav-item active" onclick="Router.navigate('dashboard')">
+                    <span>🏠</span> Главная
+                </li>
+                <li class="nav-item" onclick="Router.navigate('roadmap')">
+                    <span>🗺️</span> Карта развития
+                </li>
+                <li class="nav-item" onclick="Router.navigate('grammar')">
+                    <span>📚</span> Грамматика
+                </li>
+                <li class="nav-item" onclick="Router.navigate('vocab')">
+                    <span>🧠</span> Словарь
+                </li>
+                <li class="nav-item" onclick="Router.navigate('flex')">
+                    <span>🎓</span> FLEX Стратегии
+                </li>
+                <li class="nav-item" onclick="Router.navigate('lab')">
+                    <span>✍️</span> Writing Lab
+                </li>
+                <li class="nav-item" onclick="Router.navigate('settings')">
+                    <span>⚙️</span> Настройки
+                </li>
+            </ul>
+
+            <div style="margin-top: auto;">
+                <div style="font-size: 12px; color: var(--text-tertiary); text-align: center;">
+                    System Status: <span style="color: var(--accent-success);">Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-stage">
+            <header class="stage-header">
+                <div class="stage-title">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-desc">Обзор вашей активности и прогресса</p>
+                </div>
+                <div style="display: flex; gap: 16px;">
+                    <button class="btn btn-ghost" id="theme-toggle">🌙</button>
+                    <button class="btn btn-primary" id="pomodoro-toggle">🍅 25:00</button>
+                </div>
+            </header>
+
+            <div id="content-viewport" class="stage-content">
+                </div>
+        </main>
+    </div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * 6.0 TITAN DATABASE (DATA LAYER)
+         * ==========================================================================
+         * Massive JSON structure containing educational content.
+         */
+        const TITAN_DB = {
+            
+            // 6.1 GRAMMAR MODULES (A1 - C2)
+            grammar: [
+                // LEVEL A1-A2 (BASICS)
+                {
+                    id: "g_to_be",
+                    level: "A1",
+                    title: "Verb 'To Be'",
+                    desc: "Основа английского языка. Быть, являться, находиться.",
+                    content: "Глагол 'to be' изменяется по лицам: I am, You are, He/She/It is. В вопросах он выносится вперед.",
+                    eli5: "В русском мы говорим 'Я студент'. В английском обязательно нужна связка: 'Я ЕСТЬ студент' (I am a student). Без этого предложение развалится.",
+                    examples: [
+                        { en: "I am from Uzbekistan.", ru: "Я из Узбекистана." },
+                        { en: "Are you ready?", ru: "Ты готов?" },
+                        { en: "She is not here.", ru: "Ее здесь нет." }
+                    ]
+                },
+                {
+                    id: "g_present_simple",
+                    level: "A2",
+                    title: "Present Simple",
+                    desc: "Регулярные действия, факты и расписания.",
+                    content: "Используется для рутины. V1 для всех, кроме He/She/It (там добавляем -s). Маркеры: usually, always, every day.",
+                    eli5: "Это режим 'По умолчанию'. Если ты делаешь что-то вообще (а не прямо сейчас), используй это время. Не забудь 'S' для него/нее, это как шипение змеи.",
+                    examples: [
+                        { en: "He plays football every Sunday.", ru: "Он играет в футбол каждое воскресенье." },
+                        { en: "Water boils at 100 degrees.", ru: "Вода кипит при 100 градусах." },
+                        { en: "The train leaves at 6 PM.", ru: "Поезд уходит в 6 вечера (расписание)." }
+                    ]
+                },
+                
+                // LEVEL B1-B2 (INTERMEDIATE)
+                {
+                    id: "g_present_perfect",
+                    level: "B1",
+                    title: "Present Perfect",
+                    desc: "Результат в настоящем от действия в прошлом.",
+                    content: "Have/Has + V3 (Past Participle). Важен результат, а не время действия. Маркеры: just, already, yet, ever, never.",
+                    eli5: "Представь, что ты хвастаешься. Неважно КОГДА ты купил новый iPhone, важно что он у тебя ЕСТЬ сейчас. 'I have bought a phone'.",
+                    examples: [
+                        { en: "I have finished my homework.", ru: "Я закончил домашку (вот она, готовая)." },
+                        { en: "Have you ever been to Samarkand?", ru: "Ты когда-нибудь был в Самарканде?" },
+                        { en: "She hasn't arrived yet.", ru: "Она еще не приехала." }
+                    ]
+                },
+                {
+                    id: "g_conditionals_2",
+                    level: "B1",
+                    title: "Second Conditional",
+                    desc: "Нереальные условия в настоящем (мечты).",
+                    content: "If + Past Simple, ... would + Verb. Используется для воображаемых ситуаций.",
+                    eli5: "Мечты и фантазии. 'Если бы я был султаном...'. В реальности этого нет, но мы мечтаем.",
+                    examples: [
+                        { en: "If I had a million dollars, I would buy a house.", ru: "Если бы у меня был миллион, я бы купил дом." },
+                        { en: "If I were you, I would study harder.", ru: "На твоем месте я бы учился усерднее." }
+                    ]
+                },
+                {
+                    id: "g_passive_voice",
+                    level: "B2",
+                    title: "Passive Voice",
+                    desc: "Пассивный залог. Когда действие важнее исполнителя.",
+                    content: "To be + V3. Используется в новостях, науке и когда мы не знаем (или не хотим говорить), кто это сделал.",
+                    eli5: "Вместо 'Мама помыла раму' говорим 'Рама была помыта'. Исполнитель уходит в тень.",
+                    examples: [
+                        { en: "The letter was sent yesterday.", ru: "Письмо было отправлено вчера." },
+                        { en: "Plov is cooked in a kazan.", ru: "Плов готовится в казане." },
+                        { en: "Mistakes were made.", ru: "Были допущены ошибки (не скажу кем)." }
+                    ]
+                },
+
+                // LEVEL C1-C2 (ADVANCED/MASTERY)
+                {
+                    id: "g_inversion",
+                    level: "C1",
+                    title: "Negative Inversion",
+                    desc: "Эмфатическая инверсия для усиления эффекта.",
+                    content: "Начинаем предложение с отрицательного наречия (Never, Rarely, Seldom), затем меняем порядок слов как в вопросе (Aux + Subject).",
+                    eli5: "Способ звучать как драматичный актер или строгий политик. Ты не просто говоришь 'Я никогда не видел', ты заявляешь: 'НИКОГДА ЕЩЕ не видел я...'.",
+                    examples: [
+                        { en: "Rarely have I seen such a beautiful sunset.", ru: "Редко мне доводилось видеть такой красивый закат." },
+                        { en: "Under no circumstances should you open this door.", ru: "Ни при каких обстоятельствах не открывай эту дверь." },
+                        { en: "Not only did he win, but he also broke the record.", ru: "Мало того, что он выиграл, он еще и побил рекорд." }
+                    ]
+                },
+                {
+                    id: "g_subjunctive",
+                    level: "C2",
+                    title: "Subjunctive Mood",
+                    desc: "Сослагательное наклонение в формальном стиле.",
+                    content: "Используется после глаголов demand, insist, suggest, recommend. Глагол ставится в инфинитив без 'to' (Base form).",
+                    eli5: "Это высший пилотаж бюрократии. Мы требуем, чтобы он 'сделать' (he do), а не 'сделает' (he does). Звучит странно, но это супер-грамотно.",
+                    examples: [
+                        { en: "It is essential that he be present.", ru: "Крайне важно, чтобы он присутствовал." },
+                        { en: "I suggest that she join the committee.", ru: "Я предлагаю, чтобы она присоединилась к комитету." },
+                        { en: "The judge demanded that the prisoner be released.", ru: "Судья потребовал освободить заключенного." }
+                    ]
+                },
+                {
+                    id: "g_mixed_conditionals",
+                    level: "C1",
+                    title: "Mixed Conditionals",
+                    desc: "Смешанные типы условий (Прошлое + Настоящее).",
+                    content: "Type 3 (If-part) + Type 2 (Result-part). Ситуация в прошлом влияет на настоящее.",
+                    eli5: "Эффект бабочки. Если бы ты вчера не съел ту самсу (прошлое), у тебя бы сейчас не болел живот (настоящее).",
+                    examples: [
+                        { en: "If I hadn't spent all my money, I would be rich now.", ru: "Если бы я не потратил все деньги (тогда), я был бы богат (сейчас)." },
+                        { en: "If he were smarter, he wouldn't have refused the offer.", ru: "Будь он умнее (вообще), он бы не отказался (тогда)." }
+                    ]
+                }
+            ],
+
+            // 6.2 VOCABULARY MATRIX (FLEX & ACADEMIC)
+            vocab: [
+                // TOPIC: LEADERSHIP (Essential for FLEX)
+                { w: "Integrity", t: "Честность/Принципиальность", d: "The quality of being honest and having strong moral principles.", lvl: "B2", cat: "Leadership", ex: "A leader must be a man of integrity." },
+                { w: "Delegate", t: "Делегировать", d: "Entrust (a task or responsibility) to another person.", lvl: "B2", cat: "Leadership", ex: "Effective managers know how to delegate tasks." },
+                { w: "Pragmatic", t: "Прагматичный", d: "Dealing with things sensibly and realistically.", lvl: "C1", cat: "Leadership", ex: "We need a pragmatic approach to solve this crisis." },
+                { w: "Visionary", t: "Дальновидный", d: "Thinking about or planning the future with imagination or wisdom.", lvl: "C1", cat: "Leadership", ex: "Steve Jobs was considered a visionary leader." },
+                
+                // TOPIC: COMMUNITY & SOCIETY
+                { w: "Diverse", t: "Разнообразный", d: "Showing a great deal of variety.", lvl: "B1", cat: "Community", ex: "The US has a very diverse population." },
+                { w: "Ubiquitous", t: "Вездесущий", d: "Present, appearing, or found everywhere.", lvl: "C2", cat: "Community", ex: "Smartphones have become ubiquitous in daily life." },
+                { w: "Alleviate", t: "Облегчать", d: "Make (suffering, deficiency, or a problem) less severe.", lvl: "C1", cat: "Community", ex: "Programs designed to alleviate poverty." },
+                { w: "Foster", t: "Способствовать/Поощрять", d: "Encourage or promote the development of something.", lvl: "B2", cat: "Community", ex: "We want to foster a sense of community." },
+                
+                // TOPIC: ACADEMIC & GROWTH
+                { w: "Resilient", t: "Устойчивый/Жизнестойкий", d: "Able to withstand or recover quickly from difficult conditions.", lvl: "B2", cat: "Growth", ex: "FLEX students must be resilient to culture shock." },
+                { w: "Meticulous", t: "Тщательный/Дотошный", d: "Showing great attention to detail.", lvl: "C2", cat: "Growth", ex: "The project required meticulous planning." },
+                { w: "Ameliorate", t: "Улучшать", d: "Make (something bad or unsatisfactory) better.", lvl: "C2", cat: "Growth", ex: "Steps have been taken to ameliorate the situation." },
+                { w: "Epiphany", t: "Прозрение", d: "A moment of sudden revelation or insight.", lvl: "C2", cat: "Growth", ex: "I had an epiphany while watching that movie." }
+            ],
+
+            // 6.3 FLEX STRATEGY GUIDE
+            flex: {
+                interview: [
+                    {
+                        title: "STAR Method",
+                        desc: "Золотой стандарт ответов на интервью.",
+                        steps: [
+                            { l: "S - Situation", t: "Ситуация (10%)", d: "Коротко опиши контекст. Где ты был? Кто был рядом?" },
+                            { l: "T - Task", t: "Задача (10%)", d: "Какая проблема возникла? В чем был вызов?" },
+                            { l: "A - Action", t: "Действие (60%)", d: "Самое важное! Что сделал ИМЕННО ТЫ? Не 'мы', а 'я'. Какие шаги предпринял?" },
+                            { l: "R - Result", t: "Результат (20%)", d: "Чем все кончилось? Чему ты научился? Если результат плохой - какой вывод сделал?" }
+                        ]
+                    },
+                    {
+                        title: "Культурная адаптация",
+                        desc: "Как показать, что ты готов жить в США.",
+                        tips: [
+                            "Никогда не говори 'In my country is better'.",
+                            "Используй фразы: 'It's different, but interesting'.",
+                            "Покажи готовность пробовать новую еду и правила."
+                        ]
+                    }
+                ],
+                essays: [
+                    { title: "Topic 1: Conflict", prompt: "Describe a conflict you had with a peer. How did you resolve it?" },
+                    { title: "Topic 2: Failure", prompt: "Describe a time you failed. What did you learn?" },
+                    { title: "Topic 3: Leadership", prompt: "Describe a time you took a leadership role outside of school." }
+                ]
+            }
+        };
+
+        /**
+         * ==========================================================================
+         * 7.0 USER STATE ENGINE (LOCAL STORAGE)
+         * ==========================================================================
+         * Handles saving, loading, and updating user progress.
+         */
+        const UserStore = {
+            key: 'titan_user_v3',
+            
+            // Default State
+            state: {
+                name: 'Guest',
+                level: null, // 'A1', 'A2', ... 'C2'
+                xp: 0,
+                xpTarget: 1000,
+                completedIds: [], // IDs of completed lessons
+                settings: {
+                    theme: 'dark',
+                    fontSize: 16
+                }
+            },
+
+            init() {
+                const saved = localStorage.getItem(this.key);
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        this.state = { ...this.state, ...parsed }; // Merge to ensure new fields exist
+                        console.log("TITAN OS: User profile loaded.");
+                    } catch (e) {
+                        console.error("TITAN OS: Corrupt save file. Resetting.");
+                        this.save();
+                    }
+                } else {
+                    console.log("TITAN OS: New user detected.");
+                    this.save();
+                }
+                return this.state;
+            },
+
+            save() {
+                localStorage.setItem(this.key, JSON.stringify(this.state));
+                this.updateUI();
+            },
+
+            // Updates XP and Levels
+            addXP(amount) {
+                this.state.xp += amount;
+                // Simple notification simulation
+                alert(`+${amount} XP!`);
+                this.save();
+            },
+
+            setLevel(lvl) {
+                this.state.level = lvl;
+                this.save();
+            },
+
+            markComplete(id) {
+                if (!this.state.completedIds.includes(id)) {
+                    this.state.completedIds.push(id);
+                    this.addXP(100); // Reward for completion
+                }
+            },
+
+            isComplete(id) {
+                return this.state.completedIds.includes(id);
+            },
+
+            // Trigger UI updates based on data (Observer pattern lite)
+            updateUI() {
+                const nameEl = document.getElementById('user-name-display');
+                const lvlEl = document.getElementById('user-lvl-display');
+                if (nameEl) nameEl.innerText = this.state.name;
+                if (lvlEl) {
+                    lvlEl.innerText = this.state.level ? `Level: ${this.state.level}` : "Placement Test Required";
+                    lvlEl.style.color = this.getLevelColor(this.state.level);
+                }
+            },
+
+            getLevelColor(lvl) {
+                const map = {
+                    'A1': 'var(--lvl-a1)', 'A2': 'var(--lvl-a2)',
+                    'B1': 'var(--lvl-b1)', 'B2': 'var(--lvl-b2)',
+                    'C1': 'var(--lvl-c1)', 'C2': 'var(--lvl-c2)'
+                };
+                return map[lvl] || 'var(--text-secondary)';
+            }
+        };
+
+        /**
+         * ==========================================================================
+         * 8.0 TEST ENGINE (PLACEMENT LOGIC)
+         * ==========================================================================
+         * Logic to assess user level via weighted questions.
+         */
+        const TestEngine = {
+            // База вопросов для теста (от легкого к сложному)
+            questions: [
+                { q: "I ______ from Uzbekistan.", opts: ["am", "is", "are", "be"], a: 0, weight: 1 }, // A1
+                { q: "Yesterday, I ______ to the bazaar.", opts: ["go", "gone", "went", "going"], a: 2, weight: 1 }, // A2
+                { q: "If it rains, we ______ stay home.", opts: ["would", "will", "did", "had"], a: 1, weight: 2 }, // B1
+                { q: "She has been working here ______ five years.", opts: ["since", "for", "during", "from"], a: 1, weight: 2 }, // B1
+                { q: "I would have helped if I ______ known.", opts: ["have", "had", "would have", "was"], a: 1, weight: 3 }, // B2
+                { q: "The meeting was ______ off due to rain.", opts: ["called", "put", "set", "taken"], a: 0, weight: 3 }, // B2 (Phrasal)
+                { q: "Which word means 'Very Important'?", opts: ["Optional", "Crucial", "Trivial", "Vague"], a: 1, weight: 3 }, // B2/C1
+                { q: "He is believed ______ the richest man.", opts: ["to be", "being", "that he is", "is"], a: 0, weight: 4 }, // C1
+                { q: "No sooner ______ I arrived than he left.", opts: ["did", "had", "was", "have"], a: 1, weight: 4 }, // C1 (Inversion)
+                { q: "The essay requires a ______ analysis.", opts: ["comprehensive", "comprehension", "comprehend", "comprehensibly"], a: 0, weight: 5 } // C2
+            ],
+            
+            state: {
+                active: false,
+                currentIdx: 0,
+                score: 0,
+                maxScore: 0
+            },
+
+            init() {
+                // Если у пользователя нет уровня, запускаем тест принудительно
+                if (!UserStore.state.level) {
+                    this.start();
+                } else {
+                    document.getElementById('overlay-layer').classList.remove('visible');
+                    document.getElementById('root-layout').style.opacity = '1';
+                }
+            },
+
+            start() {
+                this.state.active = true;
+                this.state.currentIdx = 0;
+                this.state.score = 0;
+                this.state.maxScore = this.questions.reduce((acc, q) => acc + q.weight, 0);
+                
+                document.getElementById('overlay-layer').classList.add('visible');
+                this.renderFrame();
+            },
+
+            renderFrame() {
+                const q = this.questions[this.state.currentIdx];
+                const modal = document.getElementById('modal-content');
+                
+                // HTML для вопроса
+                let html = `
+                    <div style="text-align: left; margin-bottom: 20px;">
+                        <span class="badge blue">Вопрос ${this.state.currentIdx + 1} из ${this.questions.length}</span>
+                        <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-top: 10px; overflow: hidden;">
+                            <div style="width: ${(this.state.currentIdx / this.questions.length) * 100}%; height: 100%; background: var(--accent-primary); transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                    <h2 style="font-size: 24px; margin-bottom: 30px; font-weight: 600;">${q.q}</h2>
+                    <div style="display: grid; gap: 12px;">
+                `;
+
+                q.opts.forEach((opt, idx) => {
+                    html += `<button class="btn btn-ghost" style="justify-content: flex-start; text-align: left; border-color: var(--glass-border);" onclick="TestEngine.answer(${idx})">${opt}</button>`;
+                });
+
+                html += `</div>`;
+                modal.innerHTML = html;
+            },
+
+            answer(idx) {
+                const q = this.questions[this.state.currentIdx];
+                if (idx === q.a) {
+                    this.state.score += q.weight;
+                }
+
+                this.state.currentIdx++;
+                if (this.state.currentIdx < this.questions.length) {
+                    this.renderFrame();
+                } else {
+                    this.finish();
+                }
+            },
+
+            finish() {
+                // Логика определения уровня
+                let lvl = "A1";
+                const s = this.state.score;
+                
+                if (s >= 5) lvl = "A2";
+                if (s >= 10) lvl = "B1";
+                if (s >= 15) lvl = "B2";
+                if (s >= 20) lvl = "C1";
+                if (s >= 25) lvl = "C2";
+
+                UserStore.setLevel(lvl);
+                
+                // Экран результата
+                const modal = document.getElementById('modal-content');
+                modal.innerHTML = `
+                    <div style="font-size: 60px; margin-bottom: 20px;">🎉</div>
+                    <h2 style="margin-bottom: 10px;">Тест завершен!</h2>
+                    <p style="color: var(--text-secondary);">Ваш уровень английского:</p>
+                    <h1 style="font-size: 48px; color: var(--accent-success); margin: 20px 0; text-shadow: 0 0 30px var(--accent-success);">${lvl}</h1>
+                    <p style="margin-bottom: 30px; font-size: 14px;">Система адаптировала программу обучения под вас.</p>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="location.reload()">Войти в TITAN OS</button>
+                `;
+            }
+        };
+
+        /**
+         * ==========================================================================
+         * 9.0 VIEW ENGINE (RENDERERS)
+         * ==========================================================================
+         * Generates HTML for different pages.
+         */
+        const ViewEngine = {
+            
+            // 9.1 DASHBOARD RENDERER
+            renderDashboard() {
+                const user = UserStore.state;
+                const lvl = user.level || 'A1';
+                
+                // Фильтруем контент под уровень пользователя
+                const recGrammar = TITAN_DB.grammar.find(g => g.level === lvl) || TITAN_DB.grammar[0];
+                const recVocab = TITAN_DB.vocab.filter(v => v.lvl === lvl).slice(0, 3);
+                
+                return `
+                    <div class="card-grid">
+                        <div class="titan-card" style="background: linear-gradient(135deg, rgba(41,151,255,0.1), rgba(0,0,0,0)); border-color: var(--accent-primary);">
+                            <span class="badge blue">Ваш уровень</span>
+                            <h2 style="font-size: 42px; margin: 10px 0; color: white;">${lvl}</h2>
+                            <p style="font-size: 13px;">Программа адаптирована под текущие знания.</p>
+                        </div>
+                        
+                        <div class="titan-card">
+                            <span class="badge purple">XP (Опыт)</span>
+                            <h2 style="font-size: 42px; margin: 10px 0; color: white;">${user.xp}</h2>
+                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px;">
+                                <div style="width: ${(user.xp / user.xpTarget) * 100}%; height: 100%; background: var(--accent-purple);"></div>
+                            </div>
+                        </div>
+
+                        <div class="titan-card" style="grid-column: span 2;">
+                            <h3 style="margin-bottom: 15px;">Рекомендовано сегодня</h3>
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <div style="flex: 1; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; cursor: pointer;" onclick="Router.navigate('grammar')">
+                                    <div style="font-size: 11px; text-transform: uppercase; color: var(--accent-warning); margin-bottom: 5px;">Грамматика</div>
+                                    <div style="font-weight: 600;">${recGrammar.title}</div>
+                                    <div style="font-size: 12px; opacity: 0.7;">${recGrammar.desc}</div>
+                                </div>
+                                <div style="flex: 1; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; cursor: pointer;" onclick="Router.navigate('vocab')">
+                                    <div style="font-size: 11px; text-transform: uppercase; color: var(--accent-success); margin-bottom: 5px;">Словарь</div>
+                                    <div style="font-weight: 600;">${recVocab.length} новых слов</div>
+                                    <div style="font-size: 12px; opacity: 0.7;">${recVocab.map(v => v.w).join(', ')}...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            // 9.2 GRAMMAR LIBRARY RENDERER
+            renderGrammar() {
+                let html = `<div class="card-grid">`;
+                TITAN_DB.grammar.forEach(item => {
+                    const isDone = UserStore.isComplete(item.id);
+                    // Визуально выделяем карточки
+                    const activeStyle = item.level === UserStore.state.level ? 'border-color: var(--accent-primary); box-shadow: 0 0 20px rgba(41,151,255,0.1);' : '';
+                    
+                    html += `
+                        <div class="titan-card" style="${activeStyle}">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span class="badge" style="background: rgba(255,255,255,0.1);">${item.level}</span>
+                                ${isDone ? '<span style="color: var(--accent-success);">✔ Изучено</span>' : ''}
+                            </div>
+                            <h3 style="margin-top: 10px; font-size: 20px;">${item.title}</h3>
+                            <p style="font-size: 14px; margin-bottom: 15px;">${item.desc}</p>
+                            
+                            <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; font-size: 13px; border-left: 2px solid var(--accent-warning);">
+                                <b>ELI5:</b> ${item.eli5}
+                            </div>
+                            
+                            <button class="btn btn-ghost" style="margin-top: 20px; width: 100%;" onclick="App.openLesson('${item.id}')">Открыть урок</button>
+                        </div>
+                    `;
+                });
+                return html + `</div>`;
+            },
+
+            // 9.3 VOCABULARY RENDERER
+            renderVocab() {
+                let html = `<div class="card-grid">`;
+                TITAN_DB.vocab.forEach(w => {
+                    html += `
+                        <div class="titan-card" style="border-top: 3px solid var(--accent-purple);">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <h2 style="font-size: 24px; margin: 0;">${w.w}</h2>
+                                <span class="badge purple">${w.lvl}</span>
+                            </div>
+                            <div style="color: var(--text-tertiary); font-style: italic; margin-bottom: 10px;">${w.t}</div>
+                            <p style="font-size: 14px;">${w.d}</p>
+                            <div style="margin-top: 15px; padding: 10px; background: rgba(191,90,242,0.1); border-radius: 8px; color: #e0e0e0; font-size: 13px;">
+                                "${w.ex}"
+                            </div>
+                            <div style="margin-top: 10px; font-size: 10px; text-transform: uppercase; color: var(--text-tertiary);">Category: ${w.cat}</div>
+                        </div>
+                    `;
+                });
+                return html + `</div>`;
+            }
+        };
+
+        /**
+         * ==========================================================================
+         * 10.0 ROUTER (NAVIGATION CONTROLLER)
+         * ==========================================================================
+         */
+        const Router = {
+            current: 'dashboard',
+            
+            navigate(route) {
+                this.current = route;
+                
+                // 1. Обновляем меню (активный класс)
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                // Находим нужный элемент по тексту или индексу (упрощенно)
+                // В реальном коде лучше добавить data-target атрибуты к nav-item
+                
+                // 2. Рендерим контент
+                const viewport = document.getElementById('content-viewport');
+                const title = document.getElementById('page-title');
+                
+                viewport.style.opacity = 0;
+                viewport.style.transform = "translateY(10px)";
+                
+                setTimeout(() => {
+                    switch(route) {
+                        case 'dashboard': 
+                            viewport.innerHTML = ViewEngine.renderDashboard(); 
+                            title.innerText = "Главная панель";
+                            break;
+                        case 'grammar': 
+                            viewport.innerHTML = ViewEngine.renderGrammar(); 
+                            title.innerText = "Библиотека грамматики";
+                            break;
+                        case 'vocab': 
+                            viewport.innerHTML = ViewEngine.renderVocab(); 
+                            title.innerText = "Академический словарь";
+                            break;
+                        case 'flex':
+                            viewport.innerHTML = `<div class="titan-card"><h2>FLEX Materials</h2><p>Раздел в разработке (Часть 4)...</p></div>`;
+                            title.innerText = "Подготовка к FLEX";
+                            break;
+                        case 'lab':
+                            viewport.innerHTML = `<textarea class="editor-area" placeholder="Напишите свое эссе здесь..."></textarea><button class="btn btn-primary" style="margin-top:10px;">Проверить эссе</button>`;
+                            title.innerText = "Лаборатория письма";
+                            break;
+                        default:
+                            viewport.innerHTML = `<h1>404</h1>`;
+                    }
+                    
+                    viewport.style.opacity = 1;
+                    viewport.style.transform = "translateY(0)";
+                }, 200);
+            }
+        };
+
+        /**
+         * ==========================================================================
+         * 11.0 MAIN APP CONTROLLER (THE BRAIN)
+         * ==========================================================================
+         * Handles user interactions, logic execution, and DOM manipulation.
+         */
+        const App = {
+            timerInterval: null,
+            timerActive: false,
+
+            // 11.1 INITIALIZATION
+            init() {
+                // Загружаем пользователя
+                UserStore.init();
+                
+                // Проверяем, нужно ли запускать тест
+                TestEngine.init();
+
+                // Обновляем UI профиля
+                UserStore.updateUI();
+
+                // Загружаем Dashboard по умолчанию
+                if (UserStore.state.level) {
+                    Router.navigate('dashboard');
+                }
+
+                // Слушатели событий
+                document.getElementById('theme-toggle').addEventListener('click', () => this.toggleTheme());
+                document.getElementById('pomodoro-toggle').addEventListener('click', () => this.togglePomodoro());
+                
+                // Хак: Улучшаем Router для FLEX раздела (переопределяем поведение)
+                this.upgradeRouterForFlex();
+                
+                console.log("TITAN OS: System Fully Operational.");
+            },
+
+            // 11.2 WRITING LAB LOGIC (AI ANALYSIS)
+            analyzeText() {
+                const textarea = document.querySelector('.editor-area');
+                if (!textarea) return;
+                
+                const text = textarea.value;
+                const outputArea = document.createElement('div');
+                outputArea.style.marginTop = "20px";
+                
+                // Удаляем старый отчет если есть
+                const oldReport = document.getElementById('lab-report');
+                if (oldReport) oldReport.remove();
+                outputArea.id = 'lab-report';
+
+                // 1. Статистика
+                const words = text.trim().split(/\s+/).filter(x => x).length;
+                const sentences = text.split(/[.!?]+/).length - 1;
+                
+                // 2. Поиск "Слабых слов" (Weak Words)
+                const weakWords = ['very', 'good', 'bad', 'nice', 'happy', 'sad', 'big', 'small', 'thing', 'stuff'];
+                const weakRegex = new RegExp(`\\b(${weakWords.join('|')})\\b`, 'gi');
+                const weakMatches = text.match(weakRegex) || [];
+
+                // 3. Расчет оценки (Примитивный алгоритм)
+                let score = "A";
+                let feedback = "Отличная структура!";
+                let color = "var(--accent-success)";
+
+                if (weakMatches.length > 3) { score = "B"; feedback = "Слишком много простых слов."; color = "var(--accent-warning)"; }
+                if (sentences > 0 && words / sentences > 25) { score = "C"; feedback = "Предложения слишком длинные."; color = "var(--accent-danger)"; }
+                if (words < 20) { score = "-"; feedback = "Напишите больше текста."; color = "grey"; }
+
+                // Генерация HTML отчета
+                outputArea.innerHTML = `
+                    <div class="titan-card" style="border-left: 4px solid ${color}; animation: fadeIn 0.5s;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3>Analysis Report</h3>
+                            <span style="font-size:32px; font-weight:800; color:${color};">${score}</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; margin: 15px 0;">
+                            <div style="text-align:center; background:rgba(255,255,255,0.05); padding:10px; border-radius:8px;">
+                                <div style="font-size:10px; text-transform:uppercase;">Words</div>
+                                <div style="font-weight:700;">${words}</div>
+                            </div>
+                            <div style="text-align:center; background:rgba(255,255,255,0.05); padding:10px; border-radius:8px;">
+                                <div style="font-size:10px; text-transform:uppercase;">Sentences</div>
+                                <div style="font-weight:700;">${sentences}</div>
+                            </div>
+                            <div style="text-align:center; background:rgba(255,255,255,0.05); padding:10px; border-radius:8px;">
+                                <div style="font-size:10px; text-transform:uppercase;">Weak Words</div>
+                                <div style="font-weight:700; color:${weakMatches.length > 0 ? 'var(--accent-danger)' : 'white'}">${weakMatches.length}</div>
+                            </div>
+                        </div>
+                        <p style="font-size:14px; color:var(--text-secondary);">${feedback}</p>
+                        ${weakMatches.length > 0 ? `<div style="margin-top:10px; font-size:12px; color:var(--accent-danger);">Avoid: ${[...new Set(weakMatches)].join(', ')}</div>` : ''}
+                    </div>
+                `;
+
+                textarea.parentNode.appendChild(outputArea);
+            },
+
+            // 11.3 LESSON VIEWER (MODAL)
+            openLesson(id) {
+                // Находим урок в базе
+                const lesson = TITAN_DB.grammar.find(l => l.id === id);
+                if (!lesson) return;
+
+                const modal = document.getElementById('modal-content');
+                const overlay = document.getElementById('overlay-layer');
+
+                // Генерируем контент урока
+                modal.innerHTML = `
+                    <div style="text-align:left;">
+                        <span class="badge blue" style="margin-bottom:10px;">${lesson.level} Grammar</span>
+                        <h2 style="font-size:32px; margin-bottom:10px;">${lesson.title}</h2>
+                        <p style="font-size:16px; color:var(--text-secondary); margin-bottom:20px;">${lesson.desc}</p>
+                        
+                        <div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:16px; margin-bottom:20px;">
+                            <h4 style="color:var(--accent-primary); margin-bottom:10px;">THE RULE:</h4>
+                            <p style="line-height:1.7;">${lesson.content}</p>
+                        </div>
+
+                        <div style="margin-bottom:20px;">
+                            <h4 style="margin-bottom:10px;">Examples:</h4>
+                            ${lesson.examples.map(ex => `
+                                <div style="border-left:3px solid var(--accent-success); padding-left:15px; margin-bottom:10px;">
+                                    <div style="font-family:var(--font-code); font-size:14px;">${ex.en}</div>
+                                    <div style="font-size:12px; color:var(--text-tertiary); font-style:italic;">${ex.ru}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <button class="btn btn-primary" style="width:100%;" onclick="App.completeLesson('${lesson.id}')">
+                            Завершить урок (+100 XP)
+                        </button>
+                        <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="document.getElementById('overlay-layer').classList.remove('visible')">
+                            Закрыть
+                        </button>
+                    </div>
+                `;
+
+                overlay.classList.add('visible');
+            },
+
+            completeLesson(id) {
+                UserStore.markComplete(id);
+                UserStore.updateUI();
+                document.getElementById('overlay-layer').classList.remove('visible');
+                // Перерисовываем библиотеку, чтобы показать галочку
+                if (Router.current === 'grammar') {
+                    Router.navigate('grammar');
+                }
+            },
+
+            // 11.4 FLEX RENDERER UPGRADE
+            upgradeRouterForFlex() {
+                // Мы внедряем новую логику рендеринга для FLEX в существующий Router
+                const originalNav = Router.navigate.bind(Router);
+                Router.navigate = (route) => {
+                    if (route === 'flex') {
+                        Router.current = 'flex';
+                        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                        // Находим flex кнопку (4-й индекс в массиве, хардкод для простоты)
+                        document.querySelectorAll('.nav-item')[4].classList.add('active'); 
+
+                        const viewport = document.getElementById('content-viewport');
+                        const title = document.getElementById('page-title');
+                        
+                        title.innerText = "FLEX Strategy Center";
+                        
+                        // Рендер FLEX контента (STAR метод)
+                        let html = `<div class="card-grid">`;
+                        
+                        // STAR Method Card
+                        const star = TITAN_DB.flex.interview[0];
+                        html += `
+                            <div class="titan-card" style="grid-column: span 2;">
+                                <h2>${star.title} <span class="badge blue">Interview</span></h2>
+                                <p>${star.desc}</p>
+                                <div style="display:flex; gap:10px; margin-top:20px; overflow-x:auto; padding-bottom:10px;">
+                                    ${star.steps.map(s => `
+                                        <div style="min-width:180px; background:rgba(255,255,255,0.03); padding:15px; border-radius:12px; border:1px solid var(--glass-border);">
+                                            <div style="font-size:24px; font-weight:800; color:var(--accent-primary);">${s.l.split(' - ')[0]}</div>
+                                            <div style="font-weight:700; font-size:12px;">${s.t}</div>
+                                            <p style="font-size:11px; margin-top:5px; line-height:1.4;">${s.d}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+
+                        // Essay Topics
+                        html += `
+                            <div class="titan-card">
+                                <h3>Темы эссе (Round 2)</h3>
+                                <ul style="margin-top:15px; padding-left:20px; color:var(--text-secondary);">
+                                    ${TITAN_DB.flex.essays.map(e => `<li style="margin-bottom:10px;"><b style="color:white;">${e.title}:</b> ${e.prompt}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `;
+
+                        html += `</div>`;
+                        viewport.innerHTML = html;
+                    } else if (route === 'lab') {
+                        // Кастомный рендер для лабы, чтобы добавить onclick
+                        Router.current = 'lab';
+                        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                        document.querySelectorAll('.nav-item')[5].classList.add('active');
+                        
+                        const title = document.getElementById('page-title');
+                        title.innerText = "Writing Lab";
+
+                        const viewport = document.getElementById('content-viewport');
+                        viewport.innerHTML = `
+                            <div style="max-width: 800px; margin: 0 auto;">
+                                <div class="titan-card">
+                                    <h3>AI Essay Analysis</h3>
+                                    <p>Вставьте текст эссе. Система найдет повторы, слабые прилагательные (very/good) и оценит структуру.</p>
+                                    <textarea class="editor-area" placeholder="Write your essay here..."></textarea>
+                                    <div style="display:flex; gap:10px; margin-top:15px;">
+                                        <button class="btn btn-primary" onclick="App.analyzeText()">Analyze Text</button>
+                                        <button class="btn btn-ghost" onclick="document.querySelector('.editor-area').value = ''">Clear</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        originalNav(route);
+                    }
+                };
+            },
+
+            // 11.5 UTILITIES
+            toggleTheme() {
+                // Упрощенная смена темы (инверсия для примера, в идеале через CSS классы)
+                const body = document.body;
+                // Для полной реализации нужны светлые переменные CSS, 
+                // но для экономии кода просто меняем фон
+                alert("Светлая тема в разработке (доступна в версии Pro). Сейчас активен Dark Mode.");
+            },
+
+            togglePomodoro() {
+                const btn = document.getElementById('pomodoro-toggle');
+                if (this.timerActive) {
+                    clearInterval(this.timerInterval);
+                    this.timerActive = false;
+                    btn.innerText = "🍅 25:00";
+                    btn.style.background = "var(--accent-primary)";
+                } else {
+                    this.timerActive = true;
+                    btn.style.background = "var(--accent-danger)";
+                    let time = 1500;
+                    this.timerInterval = setInterval(() => {
+                        time--;
+                        const m = Math.floor(time / 60);
+                        const s = time % 60;
+                        btn.innerText = `🛑 ${m}:${s < 10 ? '0'+s : s}`;
+                        if (time <= 0) {
+                            clearInterval(this.timerInterval);
+                            alert("Время вышло!");
+                            this.togglePomodoro();
+                        }
+                    }, 1000);
+                }
+            }
+        };
+
+        // ЗАПУСК СИСТЕМЫ ПРИ ЗАГРУЗКЕ
+        window.addEventListener('DOMContentLoaded', () => App.init());
+
+    </script>
+</body>
+</html>
